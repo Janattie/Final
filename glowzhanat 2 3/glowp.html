@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Glow Parfume</title>
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Icons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <!-- Styles -->
+  <link rel="stylesheet" href="glowp.css">
+  <!-- jQuery -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+
+<body id="top">
+  <!-- Progress bar -->
+  <div id="scrollProgress" aria-hidden="true"></div>
+
+  <!--  HEADER  -->
+  <header class="navbar navbar-expand-lg main-header shadow-sm px-4 py-3">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="#top">Glow</a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-center" id="mainNav">
+        <ul class="navbar-nav gap-lg-3">
+          <li class="nav-item"><a class="nav-link active" href="#hero">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#productList">Catalog</a></li>
+          <li class="nav-item"><a class="nav-link" href="#faqBlock">FAQ</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contactBlock">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="d-flex align-items-center header-right">
+        <button id="themeToggle" class="btn btn-light rounded-pill mx-1">Dark Mode</button>
+        <span id="dateTime" class="small text-muted ms-2"></span>
+      </div>
+    </div>
+  </header>
+
+  <!--  PAGE GRID  -->
+  <div class="container-fluid pt-5 mt-4">
+    <div class="row g-4">
+      <!-- SIDEBAR -->
+      <aside class="col-lg-3 col-md-4 col-sm-12">
+        <div class="sidebar shadow-sm">
+          <h5 class="fw-bold mb-3">Menu</h5>
+          <ul class="list-unstyled">
+            <li><a href="#productList" class="d-block py-1">Catalog</a></li>
+            <li><a href="#faqBlock" class="d-block py-1">FAQ</a></li>
+            <li><a href="#contactBlock" class="d-block py-1">Contact</a></li>
+          </ul>
+
+          <hr>
+
+          <div class="brand-list">
+            <h5>Brand</h5>
+           <ul class="brand-list">
+            <li data-brand="dior">Dior</li>
+            <li data-brand="noir">Noir</li>
+            <li data-brand="mango">Mango</li>
+            <li data-brand="valentino">Valentino</li>
+            <li data-brand="yves">Yves</li>
+          </ul>
+          </div>
+
+          <hr>
+
+
+
+          <button id="openPopup" class="btn btn-subscribe w-100 mt-3">
+            Subscribe / Sign up
+          </button>
+        </div>
+      </aside>
+
+      <!--  MAIN CONTENT  -->
+      <main class="col-lg-9">
+        <!-- CAROUSEL -->
+        <section class="container my-4" id="hero">
+          <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-indicators">
+              <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+              <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+              <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+              <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="3"></button>
+            </div>
+
+            <div class="carousel-inner rounded-4 shadow-sm">
+              <div class="carousel-item active">
+                <img src="photos/parfumeboom.jpg" class="d-block w-100" alt="Slide 1" loading="lazy">
+                <div class="carousel-caption d-none d-md-block">
+                  <h5>Glow Naturally</h5>
+                  <p>Discover our signature perfume collection.</p>
+                </div>
+              </div>
+              
+              <div class="carousel-item">
+                <img src="photos/parfumeboom.jpg" class="d-block w-100" alt="Slide 3" loading="lazy">
+                <div class="carousel-caption d-none d-md-block">
+                  <h5>Self-Care Routine</h5>
+                  <p>Upgrade your daily perfume ritual with Glow.</p>
+                </div>
+              </div>
+              <div class="carousel-item">
+                <img src="photos/parfumeboom.jpg" class="d-block w-100" alt="Slide 4" loading="lazy">
+                <div class="carousel-caption d-none d-md-block">
+                  <h5>Confidence Shines</h5>
+                  <p>Feel refreshed and radiant every day.</p>
+                </div>
+              </div>
+            </div>
+
+            <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+              <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+              <span class="carousel-control-next-icon"></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- SEARCH BAR -->
+        <section class="container my-4 position-relative" id="catalog">
+          <div class="row g-3 align-items-center">
+            <div class="col-md-6 position-relative">
+              <label for="searchInput" class="form-label mb-1">Search products & FAQ</label>
+              <div class="input-group">
+                <input id="searchInput" type="text" class="form-control"
+                       placeholder="Type to filter"
+                       autocomplete="off" aria-expanded="false"
+                       aria-controls="suggestions">
+                <button id="clearSearch" class="btn btn-outline-secondary px-3" type="button" title="Clear search" style="display:none;">✖</button>
+                <div id="suggestions"
+                     class="list-group position-absolute mt-1 w-100"
+                     style="z-index: 1050; display:none;"
+                     role="listbox"
+                     aria-label="Search suggestions"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- CATEGORY FILTER BAR -->
+        <section class="category-bar my-4 container">
+          <div id="categoryBar" class="btn-group flex-wrap mb-4" role="group">
+            <button class="btn category-btn" data-filter="men">Men</button>
+            <button class="btn category-btn" data-filter="women">Women</button>
+            
+            <button class="btn category-btn active" data-filter="all">All</button>
+          </div>
+        </section>
+
+        <!-- PRODUCTS -->
+        <section id="productList" class="container">
+          <div id="products" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+
+            <div class="col">
+              <div class="card h-100 shadow-sm" data-cat="women"
+                   data-title="CHANCE EAU FRAÎCHE EAU DE TOILETTE">
+                <span class="tag">NEW</span>
+                <img class="lazy card-img-top"
+                     src="data:image/gif;base64,R0lGODlhAQABAIAAAAUEBA=="
+                     data-src="photos/chanel.png"
+                     alt="chanel">
+                <div class="card-body">
+                  <h6 class="card-title fw-bold"> CHANCE EAU FRAÎCHE EAU DE TOILETTE </h6>
+                  <p>30 ml</p>
+                  <p class="fw-bold text-primary">50 000 ₸</p>
+                </div>
+                
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="card h-100 shadow-sm" data-cat="men"
+                   data-title="Black Opium">
+                <img class="lazy card-img-top"
+                     src="data:image/gif;base64,R0lGODlhAQABAIAAAAUEBA=="
+                     data-src="photos/black.png"
+                     alt="Lagom Cellup Micro Foam Cleanser">
+                <div class="card-body">
+                  <h6 class="card-title fw-bold">Black Opium</h6>
+                  <p>120 ml</p>
+                  <p class="fw-bold text-primary">100 000 ₸</p>
+                </div>
+                
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="card h-100 shadow-sm" data-cat="women"
+                   data-title="CHANCE EAU FRAÎCHE EAU DE TOILETTE">
+                <img class="lazy card-img-top"
+                     src="data:image/gif;base64,R0lGODlhAQABAIAAAAUEBA=="
+                     data-src="photos/chanel2.png"
+                     alt="CHANCE EAU FRAÎCHE EAU DE TOILETTE">
+                <div class="card-body">
+                  <h6 class="card-title fw-bold">CHANCE EAU FRAÎCHE EAU DE TOILETTE</h6>
+                  <p>40 ml</p>
+                  <p class="fw-bold text-primary">67 500 ₸</p>
+                </div>
+                
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="card h-100 shadow-sm" data-cat="women"
+                   data-title="Vilhelm Parfumerie MANGO SKIN">
+                <img class="lazy card-img-top"
+                     src="data:image/gif;base64,R0lGODlhAQABAIAAAAUEBA=="
+                     data-src="photos/mango.png"
+                     alt="Celimax Dual Barrier Creamy Toner">
+                <div class="card-body">
+                  <span class="badge bg-danger mb-2">-10%</span>
+                  <h6 class="card-title fw-bold">Vilhelm Parfumerie MANGO SKIN</h6>
+                  <p>80 ml</p>
+                  <p><del>100 000 tg</del><span class="text-success fw-bold"> 90 000 ₸</span></p>
+                </div>
+                
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="card h-100 shadow-sm" data-cat="women"
+                   data-title="Yves Saint Laurent">
+                <img class="lazy card-img-top"
+                     src="data:image/gif;base64,R0lGODlhAQABAIAAAAUEBA=="
+                     data-src="photos/yves.png"
+                     alt="Round lab Birch Juice Moisturizing Cream">
+                <div class="card-body">
+                  <h6 class="card-title fw-bold">Yves Saint Laurent</h6>
+                  <p>100 ml</p>
+                  <p class="fw-bold text-primary">78 000 ₸</p>
+                </div>
+                
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="card h-100 shadow-sm" data-cat="women"
+                   data-title="Miss Dior">
+                <img class="lazy card-img-top"
+                     src="data:image/gif;base64,R0lGODlhAQABAIAAAAUEBA=="
+                     data-src="photos/diorr.png"
+                     alt="Round Lab 1025 Dokdo Cleansing Oil">
+                <div class="card-body">
+                  <span class="badge bg-danger mb-2">-15%</span>
+                  <h6 class="card-title fw-bold">Miss Dior</h6>
+                  <p>30 ml</p>
+                  <p>
+                    <del>100 000 tg</del>
+                    <span class="text-success fw-bold">90 000 ₸</span>
+                  </p>
+                </div>
+                
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="card h-100 shadow-sm" data-cat="men"
+                   data-title="Valentino Donna Born in Roma Intense">
+                <img class="lazy card-img-top"
+                     src="data:image/gif;base64,R0lGODlhAQABAIAAAAUEBA=="
+                     data-src="photos/valentino.png"
+                     alt="Beauty of Joseon, Revive Eye Serum">
+                <div class="card-body">
+                  <h6 class="card-title fw-bold"> Valentino Donna Born in Roma Intense </h6>
+                  <p>30 ml</p>
+                  <p class="fw-bold text-primary">90 500 ₸</p>
+                </div>
+                
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="card h-100 shadow-sm" data-cat="men"
+                   data-title="NOIR by ESSENS">
+                <img class="lazy card-img-top"
+                     src="data:image/gif;base64,R0lGODlhAQABAIAAAAUEBA=="
+                     data-src="photos/noir.png"
+                     alt="SKIN1004 Madagascar Centella Tone Brightening Boosting Toner">
+                <div class="card-body">
+                  <h6 class="card-title fw-bold"> NOIR by ESSENS </h6>
+                  <p>210 ml</p>
+                  <p class="fw-bold text-primary">44 000 ₸</p>
+                </div>
+                
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- STATS -->
+        <section class="container my-4">
+          <div class="row text-center">
+            <div class="col">
+              <div class="fs-3 fw-bold"><span class="counter" data-target="1000">0</span>+</div>
+              <div class="text-muted">Happy Clients</div>
+            </div>
+            <div class="col">
+              <div class="fs-3 fw-bold"><span class="counter" data-target="250">0</span>+</div>
+              <div class="text-muted">Products</div>
+            </div>
+            <div class="col">
+              <div class="fs-3 fw-bold"><span class="counter" data-target="42">0</span></div>
+              <div class="text-muted">Brands</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="my-5 container" id="faqBlock">
+          <h3 class="fw-bold text-center mb-4">FAQ</h3>
+          <div class="d-grid gap-3">
+
+            <div class="faq-item">
+              <button class="faq-q w-100 text-start p-3 bg-transparent border-0 fw-semibold">How to apply perfume for better longevity?</button>
+              <div class="faq-a">
+                <p class="mb-0">Apply to pulse points (wrists, neck, behind ears). Avoid rubbing; let it dry naturally. </p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-q w-100 text-start p-3 bg-transparent border-0 fw-semibold"> Can I return a product?</button>
+              <div class="faq-a">
+                <p class="mb-0"> Yes, unopened items can be returned within 14 days.Please keep your receipt.
+                </p>
+              </div>
+            </div>
+
+
+                <div class="faq-item">
+              <button class="faq-q w-100 text-start p-3 bg-transparent border-0 fw-semibold">Do perfumes smell different on everyone?</button>
+              <div class="faq-a">
+                <p class="mb-0">Yes. Skin pH, temperature, and natural oils affect how a scent develops on each person.
+                </p>
+              </div>
+            </div>
+
+
+          </div>
+        </section>
+
+        <!-- READ MORE -->
+        <section class="text-center my-4 container">
+          <button id="readMoreBtn" class="btn btn-primary">Read More</button>
+          <div id="moreContent"
+               class="p-3 rounded mt-3 fade-box"
+               style="display:none;">
+               <section class="about brand-copy">
+<section class="about brand-copy" style="text-align: left; max-width: 800px; margin: 0 auto;">
+  <h2>Glow Perfume — About Us</h2>
+
+  <p>Glow Perfume is devoted to crafting exquisite fragrances that capture emotion, elegance, and individuality. Each scent in our collection is a harmonious blend of art and science—a celebration of the senses designed to leave a lasting impression.</p>
+
+  <p>At Glow, we believe that perfume is more than a fragrance—it’s an expression of identity and mood. Every note is carefully selected from the finest natural and rare ingredients, creating compositions that unfold beautifully over time.</p>
+
+  <p>From fresh, luminous accords to deep, sensual blends, our perfumes are meticulously balanced to suit every personality and occasion.</p>
+
+  <p>Our mission is to create fragrances that tell your story—sophisticated, modern, and unforgettable.</p>
+
+  <p>All Glow Perfume creations are cruelty-free and crafted with respect for the environment, using sustainable sourcing and elegant, recyclable packaging.</p>
+
+  <p><strong>Glow Perfume</strong> — because your scent should be as unforgettable as you are.</p>
+</section>
+</section>
+
+          </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section class="contact container my-5" id="contactBlock">
+          <h4>Contact Us</h4>
+          <form id="footerForm" class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label for="emailField" class="form-label">Email</label>
+              <input id="emailField" type="email"
+                     class="form-control"
+                     placeholder="Enter your email" required>
+            </div>
+            <div class="col-md-6">
+              <label for="msgField" class="form-label">Message</label>
+              <input id="msgField" type="text"
+                     class="form-control"
+                     placeholder="Write your message" required>
+            </div>
+            <div class="col-md-2">
+              <button id="submitBtn"
+                      class="btn btn-primary w-100"
+                      type="submit"> Send
+              </button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- POPUP (subscribe) -->
+  <div id="popup" class="popup-backdrop">
+    <div class="popup-card p-4 position-relative">
+      <button class="close-x" id="closePopup">&times;</button>
+      <h4 class="mb-3">Subscribe &amp; Sign up</h4>
+      <form id="signupForm">
+        <div class="mb-3">
+          <label>Email</label>
+          <input id="suEmail" type="email" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label>Password</label>
+          <input id="suPass" type="password" class="form-control" minlength="8" required>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Create account</button>
+        <div id="signupSuccess" class="text-success mt-3 d-none">
+          <i class="bx bx-check-circle"></i> Account created!
+        </div>
+      </form>
+    </div>
+  </div>
+
+ <!-- FOOTER -->
+  <footer>
+    <h5 class="fw-bold mb-0">Symbat Nogaibay, Sagynbaeva Zhanat, Sabyr Aryzhan</h5>
+    <div class="small text-muted">© 2025 Glow Cosmetics</div>
+  </footer>
+  <!-- Toast zone -->
+  <div class="toast-zone"></div>
+
+  <!-- Bootstrap  -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- JS -->
+  <script src="glowp.js"></script>
+</body>
+</html>

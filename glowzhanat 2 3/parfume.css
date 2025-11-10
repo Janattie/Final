@@ -1,0 +1,987 @@
+:root{
+  --bg:#ffffff;
+  --panel:#ffffff;     
+  --surface:#f8f8f8;    
+  --text:#222222;
+  --muted:#6b6b6b;
+  --brand:#111111;      
+  --border:#e6e6e6;
+  --shadow:0 6px 18px rgba(17,17,17,.06);
+
+  --radius-xl:24px;
+  --radius-lg:16px;
+  --radius-md:12px;
+  --radius-sm:8px;
+
+  /* Типографика */
+  --h1:clamp(1.6rem,2vw + 1rem,2.4rem);
+  --h2:clamp(1.1rem,1vw + .9rem,1.4rem);
+  --p: clamp(1rem,.4vw + .95rem,1.1rem);
+
+  /* Ритм */
+  --space-1:6px;
+  --space-2:10px;
+  --space-3:16px;
+  --space-4:24px;
+  --space-5:32px;
+  --space-6:40px;
+}
+
+
+/* ---------- LAYOUT GRID ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "header header"
+    "sidebar main"
+    "footer footer";
+  gap: 20px;
+  padding: 20px;
+  min-height: 100vh;
+}
+header { grid-area: header; }
+.sidebar { grid-area: sidebar; }
+main   { grid-area: main; }
+footer { grid-area: footer; }
+
+/* HEADER  */
+.main-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #ffffff;
+  border: none;
+  border-radius: 0;
+  padding: 10px 15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+body.dark .main-header {
+  background-color: #1e1e1e;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+
+body.dark .navbar-toggler-icon {
+  filter: invert(1);
+}
+
+.navbar-brand { font-weight: 700; letter-spacing: .5px; }
+.navbar-nav .nav-link { transition: .3s; }
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active { color: var(--primary) !important; }
+
+
+*,*::before,*::after{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+img{ max-width:100%; display:block; }
+a{ color:inherit; }
+
+:focus-visible{
+  outline:3px solid #4a90e2;
+  outline-offset:2px;
+}
+
+.site-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px var(--space-4);
+  background:#f5f5f5;
+  border:1px solid var(--border);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow);
+}
+.logo{ font-weight:700; letter-spacing:.2px; }
+.cart-btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:6px 8px; border:none; background:transparent; cursor:pointer;
+}
+.cart-btn img{ width:28px; height:28px; }
+
+
+body {
+  padding-top: 75px; 
+}
+
+
+.sidebar{
+  background:#f7f7f7;
+  padding:var(--space-4);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:var(--space-4);
+  height:100%;
+}
+.sidebar nav ul{ margin:0; padding:0; list-style:none; }
+.sidebar nav li{
+  padding:12px 12px;
+  border-radius:var(--radius-md);
+  transition:background .2s,color .2s,transform .1s;
+}
+.sidebar nav li.active{ font-weight:700; color:#111; }
+.sidebar nav li:hover{
+  background:#111; color:#fff;
+  transform:translateY(-1px);
+}
+.sidebar nav a{ text-decoration:none; display:block; }
+.language{
+  display:flex; align-items:center; gap:10px;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  background:#fff;
+  cursor:pointer;
+}
+
+.section-title{
+  margin:var(--space-5) 0 var(--space-3);
+  font-weight:700;
+  font-size:var(--h2);
+  letter-spacing:.2px;
+}
+h1{ font-size:var(--h1); margin:0 0 8px; }
+p { font-size:var(--p); margin:0; color:var(--text); }
+.muted{ color:var(--muted); }
+
+/* =========================
+   PRODUCT PAGE
+========================= */
+.product-page{
+  background:var(--panel);
+  padding:var(--space-4);
+  border-radius:var(--radius-lg);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+
+/* аккуратная сетка карточки товара */
+.product-info{
+  display:grid;
+  grid-template-columns:minmax(0,420px) 1fr;
+  gap:var(--space-5);
+  align-items:start;
+  margin:10px 0 var(--space-5);
+}
+.product-image > img{
+  width:100%;
+  border-radius:var(--radius-md);
+  background:#fff;
+  border:5px solid #fff;
+  box-shadow:var(--shadow);
+  object-fit:contain;
+  aspect-ratio: 4/5;
+}
+
+.product-details{ max-width: 720px; }
+.rating{ color:#f5a623; font-size:18px; margin-bottom:6px; }
+.price{
+  margin:8px 0 12px;
+  font-weight:800;
+  font-size:clamp(1.25rem,1.2vw + 1rem,1.9rem);
+  letter-spacing:.2px;
+}
+.description{ color:var(--muted); }
+
+/* quantity */
+.quantity{
+  display:inline-flex; align-items:center; gap:10px;
+  border:1px solid var(--border);
+  background:#fff;
+  padding:4px;
+  border-radius:999px;
+}
+.quantity button{
+  min-width:34px; height:34px;
+  border:none; border-radius:999px;
+  background:#f0f0f0; cursor:pointer;
+  font-size:18px; line-height:1;
+}
+.qty-value{
+  min-width:24px; text-align:center; font-weight:700;
+}
+
+/* доп. CTA g */
+.add-to-cart{
+  margin-top:14px;
+  padding:12px 16px;
+  display:inline-flex; align-items:center; gap:10px;
+  background:var(--brand); color:#fff;
+  border:1px solid #222; border-radius:10px;
+  font-weight:700; letter-spacing:.3px;
+  transition:transform .1s, background .2s;
+}
+.add-to-cart .arrow::before{ content:'→'; font-size:20px; }
+.add-to-cart:hover{ background:#222; }
+.add-to-cart:active{ transform:scale(.98); }
+
+/* tabs/info */
+.product-details-tabs{
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  padding:var(--space-4);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.product-details-tabs .tab{
+  padding:16px;
+  background:#fff;
+  border:1px solid #eaeaea;
+  border-radius:var(--radius-md);
+  transition:transform .15s, box-shadow .2s, background .2s;
+  margin-bottom:14px;
+}
+.product-details-tabs .tab:last-child{ margin-bottom:0; }
+.product-details-tabs .tab:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 24px rgba(0,0,0,.08);
+  background:#f9f9f9;
+}
+.product-details-tabs h2{
+  margin:0 0 8px;
+  font-size:1.05rem;
+  letter-spacing:.2px;
+}
+
+/* =========================
+   CUSTOM CARDS
+========================= */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:var(--space-4);
+  margin-top:var(--space-4);
+}
+.card{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow);
+  display:flex; flex-direction:column;
+  transition:transform .15s, box-shadow .2s;
+  overflow:hidden;
+}
+.card:hover{ transform:translateY(-3px); box-shadow:0 18px 30px rgba(0,0,0,.10); }
+.card img{
+  width:100%;
+  height:190px;
+  object-fit:contain;
+  background:#fff;
+  padding:16px;
+}
+.card-body{
+  display:flex; flex-direction:column; gap:8px;
+  padding:var(--space-3);
+}
+.card-body h3{ margin:0; font-size:1rem; }
+.card-body p { color:var(--muted); font-size:.95rem; }
+
+.cards .btn{
+  margin-top:auto;
+  align-self:flex-start;
+  background:var(--brand);
+  color:#fff; text-decoration:none;
+  padding:8px 12px;
+  border-radius:10px;
+  font-weight:700;
+  transition:background .2s, transform .08s;
+}
+.cards .btn:hover{ background:#222; }
+.cards .btn:active{ transform:translateY(1px); }
+
+/* =========================
+   CUSTOM GALLERY
+========================= */
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin-top:var(--space-4);
+}
+.gallery-item{
+  position:relative; overflow:hidden;
+  border-radius:var(--radius-lg);
+  border:1px solid var(--border);
+  background:#fff;
+  box-shadow:var(--shadow);
+}
+.gallery-item img{
+  width:100%; height:240px; object-fit:cover;
+  transition:transform .3s ease;
+}
+.gallery-item figcaption{
+  position:absolute; inset:0; margin:0;
+  display:grid; place-items:center;
+  background:linear-gradient(180deg, rgba(0,0,0,.0), rgba(0,0,0,.35));
+  color:#fff; font-weight:700; letter-spacing:.3px;
+  opacity:0; transition:opacity .2s ease;
+}
+.gallery-item:hover img{ transform:scale(1.04); }
+.gallery-item:hover figcaption{ opacity:1; }
+
+/* =========================
+   FOOTER
+========================= */
+.site-footer{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:var(--space-3);
+  padding:var(--space-4);
+  background:#f5f5f5;
+  border:1px solid var(--border);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow);
+  flex-wrap:wrap;
+}
+.site-footer h3{ margin:0; font-size:1rem; font-weight:700; }
+.more-btn{
+  background:#fff; border:1px solid var(--border);
+  padding:10px 16px; border-radius:999px; cursor:pointer;
+  transition:background .2s, color .2s, transform .08s;
+  backdrop-filter:saturate(1.1) blur(2px);
+}
+.more-btn:hover{ background:#111; color:#fff; }
+.more-btn:active{ transform:translateY(1px); }
+.newsletter-box{
+  background:#fff; padding:16px;
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow);
+  width:260px; max-width:100%;
+}
+.newsletter-box h2{ margin:0 0 8px; font-size:1.05rem; }
+.newsletter-box form{ display:grid; grid-template-columns:1fr; gap:8px; }
+.newsletter-box label{
+  position:absolute; width:1px; height:1px;
+  padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0;
+}
+.newsletter-box input{
+  padding:10px; border:1px solid var(--border);
+  border-radius:12px; font-size:.96rem; background:#fff;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+/* <= 1200px */
+@media (max-width:1200px){
+  .product-info{
+    grid-template-columns:minmax(0,360px) 1fr;
+    gap:var(--space-4);
+  }
+}
+
+/* <= 992px */
+@media (max-width:992px){
+  .product-info{
+    grid-template-columns:1fr;
+  }
+  .cards{
+    grid-template-columns:repeat(2,1fr);
+  }
+  .gallery{
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+
+/* <= 768px */
+@media (max-width:768px){
+  .site-header{ padding:8px var(--space-3); }
+  .section-title{ margin:var(--space-4) 0 var(--space-2); }
+}
+
+/* <= 576px */
+@media (max-width:576px){
+  .cards{ grid-template-columns:1fr; }
+  .gallery{ grid-template-columns:1fr; }
+  .newsletter-box{ width:100%; }
+}
+
+/* =========================
+   LIGHTWEIGHT MODAL STYLES
+========================= */
+.modal-backdrop-custom{
+  position: fixed; inset: 0; z-index: 1055;
+}
+.modal-backdrop-custom .modal__overlay{
+  position:absolute; inset:0; background:rgba(0,0,0,.45);
+}
+.modal-backdrop-custom .modal__content{
+  position:absolute; left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  width:min(520px, 92vw);
+  background:#fff; border:1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: var(--space-5);
+}
+.modal__close{
+  position:absolute; top:10px; right:12px;
+  border:none; background:transparent; font-size:22px; line-height:1;
+  cursor:pointer;
+}
+
+/* ===== Dark theme (toggle via html[data-theme="dark"]) ===== */
+html[data-theme="dark"]{
+  --bg:#0b1020;
+  --panel:#141a2f;
+  --surface:#111827;
+  --text:#e5e7eb;
+  --muted:#a1a1aa;
+  --brand:#111111;
+  --border:#2b2f44;
+}
+
+/* Thumbs / rating visuals */
+.thumbs{ display:flex; gap:10px; }
+.thumb{
+  width:78px; height:64px; object-fit:cover; border-radius:12px;
+  border:1px solid var(--border); background:#fff; cursor:pointer; opacity:.85;
+  transition:transform .15s, opacity .15s;
+}
+.thumb:hover{ opacity:1; transform:translateY(-2px); }
+
+.rating-stars{ display:flex; align-items:center; gap:6px; font-size:24px; user-select:none; }
+.rating-stars .star{ cursor:pointer; transition:transform .12s; }
+.rating-stars .star:hover{ transform:scale(1.15); }
+.rating-stars .star.active{ color:#ffbf00; text-shadow:0 0 8px rgba(255,191,0,.5); }
+
+/* Shop grid cards (rendered by JS) */
+.shop-card{
+  background:#fff; border:1px solid var(--border); border-radius:16px; padding:12px;
+  box-shadow:var(--shadow); transition:transform .18s, box-shadow .18s;
+}
+html[data-theme="dark"] .shop-card{ background:#0e1325; }
+.shop-card:hover{ transform:translateY(-3px); box-shadow:0 16px 28px rgba(0,0,0,.12); }
+.shop-card img{ width:100%; height:140px; object-fit:contain; background:#fff; border-radius:12px; }
+
+/* Minor: show invalid-feedback consistently (Bootstrap иногда скрывает) */
+.invalid-feedback{ display:block; }
+
+/* =========================================================
+   Assignment 7 — additions
+========================================================= */
+
+/* Прогресс-бар прокрутки */
+#scrollProgress{
+  position:fixed; top:0; left:0; height:4px; width:0;
+  z-index:9999;
+  background:linear-gradient(90deg,#6f42c1,#20c997,#0d6efd);
+  transition:width .08s linear;
+}
+
+/* Подсветка поиска */
+.search-highlight{
+  background:#ffec99;
+  padding:0 2px;
+  border-radius:4px;
+}
+
+/* Autocomplete */
+.autocomplete-list{
+  position:absolute; z-index:1000; width:100%;
+  max-height:220px; overflow:auto;
+  border:1px solid var(--border);
+  background:#fff; border-radius:12px; box-shadow:var(--shadow);
+  display:none;
+}
+.autocomplete-item{ padding:8px 12px; cursor:pointer; }
+.autocomplete-item:hover{ background:#f8f9fa; }
+
+/* Copy-btn */
+.copy-btn{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:6px 10px;
+  background:#fff;
+}
+
+/* Спиннер на кнопке submit */
+.spinner-inline{
+  width:1rem; height:1rem;
+  border:.15rem solid rgba(0,0,0,.15);
+  border-top-color:#fff;
+  border-radius:50%;
+  display:inline-block;
+  animation:spin .7s linear infinite;
+  vertical-align:-2px;
+  margin-right:6px;
+}
+@keyframes spin{ to{ transform:rotate(360deg) } }
+
+/* Lazy images (размыто до загрузки) */
+.lazy{ filter:blur(6px); transition:filter .35s ease; }
+.lazy.loaded{ filter:none; }
+
+/* ===================== DARK LOOK EXACTLY LIKE SCREENSHOTS ===================== */
+/* 1) Базовые переменные для тёмной темы (у тебя уже есть, но уточним оттенки) */
+html[data-theme="dark"]{
+  --bg:      #0d0f12;   /* тёмный фон страницы */
+  --panel:   #15181c;   /* карточки/панели */
+  --surface: #1c2026;   /* наведения/подложки/секундарные блоки */
+  --text:    #e6e7ea;   /* основной текст */
+  --muted:   #a8b0bb;   /* вторичный текст */
+  --border:  #2a2f37;   /* тонкая окантовка */
+  --brand:   #111111;   /* как просил — остаётся нейтрально тёмным */
+
+  /* чуть мягче тени в дарке */
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.28);
+}
+
+/* 2) Глобальные цвета/переходы */
+html, body { background: var(--bg); color: var(--text); }
+*{ transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease; }
+
+/* 3) Тексты (важно для bootstrap-классов, чтобы «серые» стали читаемыми) */
+.text-muted, .muted, .card-body p, .description { color: var(--muted) !important; }
+
+/* 4) Карточки и панели (равномерный вид) */
+.site-header,
+.site-footer,
+.product-page,
+.product-details-tabs,
+.product-details-tabs .tab,
+.cards .card,
+.gallery-item,
+.sidebar,
+.newsletter-box,
+.shop-card,
+.modal-backdrop-custom .modal__content {
+  background: var(--panel) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+/* hover/active подсветки — слегка светлее панели */
+.sidebar nav li:hover,
+.product-details-tabs .tab:hover,
+.cards .card:hover,
+.shop-card:hover,
+.more-btn:hover { background: var(--surface) !important; }
+
+/* 5) Шапка/футер как на скрине — без светлых пятен */
+.site-header, .site-footer { background: var(--panel) !important; }
+
+/* 6) Кнопки */
+.add-to-cart,
+.cards .btn { background: var(--brand); color: #fff; border-color: #222; }
+.add-to-cart:hover, .cards .btn:hover { background:#222; }
+
+/* outline-кнопка из bootstrap, чтобы не терялась в дарке */
+html[data-theme="dark"] .btn-outline-dark{
+  color: var(--text);
+  border-color: var(--border);
+  background: transparent;
+}
+html[data-theme="dark"] .btn-outline-dark:hover{
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+/* 7) Инпуты/формы */
+.newsletter-box input,
+.copy-btn,
+.quantity,
+.quantity button {
+  background: var(--panel) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text);
+}
+.quantity button { background: var(--surface) !important; }
+
+/* 8) Изображения с «листом» подложки */
+.product-image > img,
+.card img,
+.shop-card img {
+  background: var(--panel) !important;
+  border-color: var(--panel) !important;
+}
+
+/* 9) Аккордеон/табы — ровные блоки */
+.product-details-tabs { background: var(--panel) !important; }
+.product-details-tabs .tab { background: var(--panel) !important; }
+
+/* 10) Галерея — тёмные рамки и читаемые подписи */
+.gallery-item { background: var(--panel) !important; border-color: var(--border) !important; }
+.gallery-item figcaption { color:#fff; }
+
+/* 11) Хлебные крошки/мелкие элементы, если есть */
+.badge, .small, .form-text { color: var(--muted) !important; }
+
+/* ==== FIX: pale white cards inside dark mode ==== */
+html[data-theme="dark"]{
+  --bg: #0d0f12;
+  --panel: #15181c;
+  --surface: #1c2026;
+  --text: #e6e7ea;
+  --muted: #a8b0bb;
+  --border: #2a2f37;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.28);
+}
+
+/* 1) Любые «нейтральные» коробки в дарке → панель */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-light,
+html[data-theme="dark"] .shadow-sm,
+html[data-theme="dark"] .list-group-item,
+html[data-theme="dark"] .border,
+html[data-theme="dark"] .feature,
+html[data-theme="dark"] .stat,
+html[data-theme="dark"] .pill,
+html[data-theme="dark"] .metric,
+html[data-theme="dark"] .info-card {
+  background: var(--panel) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+/* 2) Тексты внутри карт — контрастные */
+html[data-theme="dark"] .card h3,
+html[data-theme="dark"] .card h4,
+html[data-theme="dark"] .card h5,
+html[data-theme="dark"] .feature h3,
+html[data-theme="dark"] .stat h3,
+html[data-theme="dark"] .stat h4 {
+  color: var(--text) !important;
+}
+html[data-theme="dark"] .card p,
+html[data-theme="dark"] .card .small,
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] .text-body-secondary {
+  color: var(--muted) !important;
+}
+
+/* 3) Аккордеон/табы/коллапсы — без «молочного» */
+html[data-theme="dark"] .accordion-item,
+html[data-theme="dark"] .accordion-body {
+  background: var(--panel) !important;
+  border-color: var(--border) !important;
+}
+html[data-theme="dark"] .accordion-button {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+html[data-theme="dark"] .accordion-button:not(.collapsed){
+  background: var(--surface) !important;
+}
+
+/* 4) Списки в карточках (буллеты/текст) */
+html[data-theme="dark"] .card ul li { color: var(--muted) !important; }
+
+/* 5) Инпут-пилюли в этих секциях */
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .copy-btn {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+/* ==== Header look & pills (light/dark) ==== */
+.site-header{
+  background: var(--panel) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow);
+}
+
+/* навигация */
+.navbar .nav-link{ color: var(--muted); }
+.navbar .nav-link:hover{ color: var(--text); }
+.navbar .nav-link.active{ color: #0d6efd; font-weight: 700; }
+
+/* Пилюли справа */
+.pill{
+  display:inline-flex; align-items:center; gap:10px;
+  height:38px; padding:0 14px;
+  border-radius:999px; border:1px solid var(--border);
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,0);
+  background: var(--panel); color: var(--text);
+  transition: background .2s, color .2s, box-shadow .2s, border-color .2s;
+  user-select:none;
+}
+.pill:hover{ background: var(--surface); }
+.pill:active{ transform: translateY(1px); }
+
+/* конкретные — чтобы совпасть с макетом */
+#colorBtn.pill{ background: var(--surface); }
+#themeToggle.pill{
+  background: #3b3f45;           /* тёмная «таблетка» */
+  color: #fff;
+  border-color: #646a71;          /* серый кант */
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.06); /* мягкое внутреннее кольцо */
+}
+
+/* в светлой теме сохраняем такой же вид */
+html[data-theme="light"] #themeToggle.pill{
+  background: #3b3f45;
+  color:#fff;
+  border-color:#aeb3b8;
+  box-shadow: inset 0 0 0 3px rgba(0,0,0,.08);
+}
+
+/* дата/время справа — читаемо */
+#dateTime{ color: var(--text); opacity:.9; }
+
+/* ==== More products pill ==== */
+.more-btn{
+  background: var(--panel);                 /* было: #fff */
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background .2s, color .2s, transform .08s, border-color .2s, box-shadow .2s;
+  backdrop-filter: saturate(1.1) blur(2px);
+}
+.more-btn:hover{ background: var(--surface); color: var(--text); }
+.more-btn:active{ transform: translateY(1px); }
+.more-btn:focus-visible{
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(13,110,253,.25); /* мягкий фокус */
+}
+
+/* В светлой теме оставим «воздушную» таблетку */
+html[data-theme="light"] .more-btn{
+  background: #fff;
+  color: #111;
+  border-color: #e6e6e6;
+}
+
+/* ==== Language box ==== */
+.language{
+  display: flex; align-items: center; gap: 10px;
+  background: var(--panel) !important;     /* было: #fff */
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: background .2s, color .2s, border-color .2s;
+}
+.language:hover{ background: var(--surface); }
+
+/* Иконка внутри языка (svg/i/img) */
+.language svg, .language i{ color: var(--muted); opacity: .95; }
+
+/* Если иконка — картинка, можно слегка инвертнуть в дарке */
+html[data-theme="dark"] .language img.icon{
+  filter: brightness(1.1) saturate(1.05);
+}
+
+/* На случай, если «More products» — ссылка */
+a.more-btn { text-decoration: none; }
+
+/* ==== Inputs, forms, search, sidebar (Dark Mode fix) ==== */
+
+/* поля формы и поиска */
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select,
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .input-group-text {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: var(--muted) !important;
+  opacity: .8;
+}
+html[data-theme="dark"] .form-label {
+  color: var(--text) !important;
+}
+
+/* поиск */
+html[data-theme="dark"] #globalSearch {
+  background: var(--panel) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+}
+html[data-theme="dark"] #globalSearch:focus {
+  background: var(--surface) !important;
+  box-shadow: 0 0 0 2px rgba(13,110,253,.25);
+}
+
+/* sidebar / навигация */
+html[data-theme="dark"] .sidebar {
+  background: var(--panel) !important;
+  border-color: var(--border) !important;
+}
+html[data-theme="dark"] .sidebar nav li:hover {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+html[data-theme="dark"] .sidebar nav li.active {
+  background: var(--surface) !important;
+  color: #ffffff !important;
+}
+
+/* логотип-блок "Glow" */
+html[data-theme="dark"] .logo {
+  color: #fff !important;
+  background: transparent !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.3);
+}
+
+/* ==== Minimal Product Overrides (вставь после всех стилей) ==== */
+
+/* Компактнее типографика внутри карточки */
+.product-details { max-width: 640px; }
+.product-details h1 { font-size: clamp(1.25rem, 1vw + 1rem, 1.6rem); line-height: 1.22; margin: 0 0 6px; }
+.price { font-size: clamp(1.1rem, .9vw + .9rem, 1.45rem); margin: 6px 0 10px; }
+.description { color: var(--muted); line-height: 1.6; max-width: 56ch; margin: 10px 0 0; }
+
+/* Сетка и фото — чуть компактнее */
+.product-info{
+  grid-template-columns: minmax(0, 380px) 1fr;   /* было 420px */
+  gap: var(--space-4);
+}
+.product-image > img{
+  aspect-ratio: 1/1;            /* чище, чем 4/5 */
+  border: 4px solid #fff;
+  box-shadow: 0 2px 10px rgba(0,0,0,.05);
+}
+
+/* Рейтинг/мета — меньше и плотнее */
+.rating { font-size: 16px; margin: 2px 0 6px; }
+
+/* --- НОРМАЛЬНЫЙ ОТСТУП МЕЖДУ ИНФО И CTA --- */
+/* 1) Если можешь обернуть количество + кнопку в .product-actions, то: */
+.product-actions{
+  display: flex;
+  align-items: center;
+  gap: 12px;           /* расстояние между количеством и кнопкой */
+  flex-wrap: wrap;
+  margin-top: 14px;    /* отступ от описания */
+}
+
+/* 2) Если HTML менять нельзя — создаём «ряд» селекторами-соседями */
+.product-details .quantity{ margin-top: 12px; margin-right: 12px; }
+.product-details .quantity + .add-to-cart{ margin-top: 12px; }
+
+/* Кнопка — визуально легче */
+.add-to-cart{
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #202020;
+  background: #111; color: #fff;
+  transition: background .15s ease, transform .06s ease;
+}
+.add-to-cart:hover{ background:#1a1a1a; }
+.add-to-cart:active{ transform: translateY(1px); }
+.add-to-cart .arrow::before{ content:'+'; font-size: 18px; }
+
+/* Скрываем Wishlist/Copy Link, если они ещё в DOM */
+.btn-wishlist, .btn-copylink,
+[aria-label="Wishlist"], [data-action="wishlist"],
+[aria-label="Copy Link"], [data-action="copylink"]{
+  display:none !important;
+}
+
+/* Немного спокойнее карточки/галерея */
+.card img{ height: 160px; }
+.gallery-item img{ height: 200px; transition: transform .25s; }
+.gallery-item:hover img{ transform: scale(1.02); }
+
+/* 0) Хедер задаёт базовый цвет текста из токена темы */
+.site-header{ color: var(--text); }
+
+/* 1) Бренд всегда наследует этот цвет (ломаем бутстраповские цвета) */
+.navbar-brand,
+.navbar-brand:link,
+.navbar-brand:visited,
+.navbar-brand:hover,
+.navbar-brand:active{
+  color: inherit !important;
+  text-decoration: none;
+}
+
+/* Если у тебя стоит класс .logo на бренде — тоже наследует */
+.logo{ color: inherit !important; }
+
+/* 2) Дарк-тема: поддерживаем И html[data-theme], И body[data-theme] */
+html[data-theme="dark"] .site-header,
+body[data-theme="dark"] .site-header{
+  color: #e6e7ea; /* можно #fff, если хочешь ярче */
+}
+
+/* На случай, если .logo не внутри .site-header */
+html[data-theme="dark"] .logo,
+body[data-theme="dark"] .logo{
+  color: #e6e7ea !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+
+/* Если используешь классы Bootstrap типа .navbar-light/.navbar-dark */
+.navbar-light .navbar-brand{ color: inherit !important; }
+.navbar-dark  .navbar-brand{ color: inherit !important; }
+
+/* ===== Bootstrap burger: всегда 3 полоски, без внутреннего span ===== */
+.navbar-toggler{
+  border:1px solid var(--border) !important;
+  border-radius:12px;
+  background:var(--panel);
+  color:var(--text);
+  transition:background .2s, border-color .2s;
+}
+.navbar-toggler:hover{ background:var(--surface); }
+
+.navbar-toggler-icon{
+  width:1.5em; height:1.5em;
+  background:none !important;         /* убрать стандартный SVG Bootstrap */
+  position:relative; display:inline-block;
+}
+
+/* ОДИН элемент рисует сразу три линии */
+.navbar-toggler-icon::before{
+  content:"";
+  position:absolute; left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  width:22px; height:2px; border-radius:2px;
+  background: currentColor;            /* средняя полоса */
+  box-shadow:
+    0 -6px 0 0 currentColor,           /* верхняя */
+    0  6px 0 0 currentColor;           /* нижняя */
+  transition: background-color .25s;
+}
+
+/* Дарк/лайт берут цвет из токенов */
+html[data-theme="dark"] .navbar-toggler{ background:var(--panel); color:var(--text); border-color:var(--border); }
+
+@media (max-width: 768px) {
+  .media-wrapper { padding: 12px; }
+  .main-photo { max-width: 100%; max-height: 48vh; }
+  .thumbs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .thumb {
+    width: 72px;
+    height: 72px;
+    flex: 0 0 auto;
+  }
+}

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark">
+  <title>Glow — Details</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- jQuery (Assignment 7 requirement) -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+  <!-- Your CSS -->
+  <link rel="stylesheet" href="parfume.css" />
+
+  <!-- Progress bar quick style (можно перенести в parfume.css) -->
+  <style>
+    #scrollProgress{position:fixed;top:0;left:0;height:4px;width:0;z-index:9999;background:linear-gradient(90deg,#6f42c1,#20c997,#0d6efd);transition:width .08s linear;}
+    .search-highlight{ background: #ffec99; padding: 0 2px; border-radius: 4px; }
+    .autocomplete-list{ position:absolute; z-index:1000; width:100%; max-height:220px; overflow:auto; border:1px solid var(--border); background:#fff; border-radius:12px; box-shadow:var(--shadow); display:none; }
+    .autocomplete-item{ padding:8px 12px; cursor:pointer; }
+    .autocomplete-item:hover{ background:#f8f9fa; }
+    .copy-btn{ border:1px solid var(--border); border-radius:10px; padding:6px 10px; background:#fff; }
+    .spinner-inline{ width:1rem;height:1rem;border:.15rem solid rgba(0,0,0,.15);border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .lazy{ filter: blur(6px); transition: filter .35s ease; }
+    .lazy.loaded{ filter: none; }
+  </style>
+</head>
+<script>
+// Единый обработчик для всех контролов количества на странице
+(function () {
+  const SELECTOR_CTRL = '.quantity, .q-control';
+  const SELECTOR_BTN  = '.q-btn, .quantity [data-step], .quantity button';
+  const SELECTOR_VAL  = '.qty-value';
+  const SELECTOR_INPUT= 'input[type="hidden"][name="quantity"], input[name="quantity"]';
+
+  // утилиты
+  const num = v => (isNaN(+v) ? 0 : +v);
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+  // читаем мины/максы/шаг
+  function getConfig(ctrl){
+    return {
+      min:  num(ctrl.dataset.min || 1),
+      max:  num(ctrl.dataset.max || 999),
+      step: num(ctrl.dataset.step || 1),
+    };
+  }
+  function getValue(ctrl){
+    const input = ctrl.querySelector(SELECTOR_INPUT);
+    return input ? num(input.value) : num(ctrl.getAttribute('data-value') || 1);
+  }
+  function setValue(ctrl, v){
+    const {min,max} = getConfig(ctrl);
+    const clamped = clamp(v, min, max);
+
+    // запись
+    const valEl = ctrl.querySelector(SELECTOR_VAL);
+    const input = ctrl.querySelector(SELECTOR_INPUT);
+    if (valEl)  valEl.textContent = clamped;
+    if (input)  input.value = clamped;
+    ctrl.setAttribute('data-value', clamped);
+
+    // дизейблим края
+    ctrl.querySelectorAll(SELECTOR_BTN).forEach(b=>{
+      const s = num(b.dataset.step || (b.textContent.trim()==='+'?1:-1));
+      b.disabled = (clamped<=min && s<0) || (clamped>=max && s>0);
+    });
+
+    // рассылаем событие
+    ctrl.dispatchEvent(new CustomEvent('qtychange', { detail:{ value: clamped }}));
+  }
+
+  // инициализация существующих
+  function init(ctrl){
+    const cfg = getConfig(ctrl);
+    let current = getValue(ctrl) || cfg.min || 1;
+
+    // создадим скрытый input, если его нет
+    if (!ctrl.querySelector(SELECTOR_INPUT)) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'quantity';
+      input.value = current;
+      ctrl.appendChild(input);
+    }
+    // создадим отображение, если его нет
+    if (!ctrl.querySelector(SELECTOR_VAL)) {
+      const span = document.createElement('span');
+      span.className = 'qty-value';
+      span.textContent = current;
+      // вставим по центру
+      const btns = ctrl.querySelectorAll(SELECTOR_BTN);
+      if (btns.length === 2) btns[0].after(span); else ctrl.appendChild(span);
+    }
+    setValue(ctrl, current);
+  }
+
+  // клик по +/- (делегирование)
+  document.addEventListener('click', (e)=>{
+    const btn  = e.target.closest(SELECTOR_BTN);
+    if(!btn) return;
+    const ctrl = e.target.closest(SELECTOR_CTRL);
+    if(!ctrl) return;
+
+    const cfg  = getConfig(ctrl);
+    const step = num(btn.dataset.step || (btn.textContent.trim()==='+'?1:-1)) || cfg.step;
+    const next = getValue(ctrl) + step;
+    setValue(ctrl, next);
+  });
+
+  // поддержка клавиатуры: стрелки, плюс/минус
+  document.addEventListener('keydown', (e)=>{
+    const ctrl = e.target.closest(SELECTOR_CTRL);
+    if(!ctrl) return;
+    const cfg = getConfig(ctrl);
+    const k = e.key;
+    if (k==='ArrowRight' || k==='+') { e.preventDefault(); setValue(ctrl, getValue(ctrl)+cfg.step); }
+    if (k==='ArrowLeft'  || k==='-') { e.preventDefault(); setValue(ctrl, getValue(ctrl)-cfg.step); }
+  });
+
+  // авто-инициализация
+  document.querySelectorAll(SELECTOR_CTRL).forEach(init);
+
+  // на случай динамической вставки (MutationObserver)
+  const mo = new MutationObserver(muts=>{
+    muts.forEach(m=>{
+      m.addedNodes.forEach(n=>{
+        if (!(n instanceof HTMLElement)) return;
+        if (n.matches && n.matches(SELECTOR_CTRL)) init(n);
+        n.querySelectorAll?.(SELECTOR_CTRL).forEach(init);
+      });
+    });
+  });
+  mo.observe(document.documentElement, {childList:true, subtree:true});
+})();
+</script>
+
+<body>
+  <!-- Scroll progress bar -->
+  <div id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Toast container -->
+  <div id="toastContainer" class="position-fixed top-0 end-0 p-3" style="z-index:1080" aria-live="polite" aria-atomic="true"></div>
+
+  <!--  HEADER  -->
+  <header class="navbar navbar-expand-lg main-header shadow-sm px-4 py-3">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="#top">Glow</a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-center" id="mainNav">
+        <ul class="navbar-nav gap-lg-3">
+          <li class="nav-item"><a class="nav-link active" href="#hero">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#productList">Catalog</a></li>
+          <li class="nav-item"><a class="nav-link" href="#faqBlock">FAQ</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contactBlock">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="d-flex align-items-center header-right">
+        <button id="themeToggle" class="btn btn-light rounded-pill mx-1">Dark Mode</button>
+        <span id="dateTime" class="small text-muted ms-2"></span>
+      </div>
+    </div>
+  </header>
+
+
+  <div class="container my-4">
+    <div class="row g-4">
+      <!-- Sidebar -->
+      <aside class="col-lg-3" aria-label="Sidebar">
+        <div class="sidebar h-100">
+          <nav aria-label="Secondary">
+            <ul>
+              <li class="active"><a href="index.html">Home</a></li>
+              <li><a href="catalog.html">Catalog</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="contact.html">Contact</a></li>
+              <li><a href="#">Profile</a></li>
+              <li><a href="#">Settings</a></li>
+              <li><a href="#">Discount</a></li>
+            </ul>
+          </nav>
+
+          
+          
+
+          <!-- Part 1: Search UI (live filter + highlight + autocomplete) -->
+         
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main class="col-lg-9" id="main" role="main">
+        <!-- Product -->
+        <section class="product-page">
+          <div class="product-info">
+            <div class="product-image">
+              <!-- Lazy images: use data-src + class="lazy" -->
+              <img class="lazy" data-src="photos_round.png" alt="Round Lab Camellia Deep Collagen Firming Ampoule" />
+              <div class="thumbs mt-3" aria-label="Thumbnails">
+                <img class="thumb lazy" data-src="photos_round.png"  alt="photo 1"  data-full="photos_round.png">
+                <img class="thumb lazy" data-src="photos_side2.png" alt="photo 2"  data-full="photos_side2.png">
+                <img class="thumb lazy" data-src="photos_side3.png" alt="photo 3"  data-full="photos_side3.png">
+              </div>
+            </div>
+
+            <div class="product-details">
+              <h1>Round Lab Camellia Deep Collagen Firming Ampoule</h1>
+
+              <div class="rating-stars" aria-label="Rate this product">
+                <span class="star" data-value="1">★</span>
+                <span class="star" data-value="2">★</span>
+                <span class="star" data-value="3">★</span>
+                <span class="star" data-value="4">★</span>
+                <span class="star" data-value="5">★</span>
+                <span id="ratingLabel" class="badge bg-light text-dark ms-2">Your rating: 0/5</span>
+              </div>
+
+              <p class="price">6500 ₸</p>
+              <p class="description">
+                The Camellia Deep Collagen Firming Ampoule deeply nourishes and firms the skin with a powerful blend of
+                camellia flower extract and hydrolyzed collagen. Designed to restore elasticity and enhance skin
+                resilience, it absorbs quickly to deliver long-lasting hydration and visible plumping effects.
+              </p>
+
+              <div class="d-flex align-items-center gap-3">
+                <div class="quantity" role="group" aria-label="Quantity selector">
+                  <button type="button" class="qty-decrease" aria-label="Decrease quantity">−</button>
+                  <span class="qty-value" aria-live="polite">1</span>
+                  <button type="button" class="qty-increase" aria-label="Increase quantity">+</button>
+                </div>
+
+                <div class="btn-group" role="group" aria-label="Actions">
+                  
+                  
+                </div>
+              </div>
+
+              <!-- Hidden share URL for copy-to-clipboard -->
+              <input id="shareUrl" type="text" class="visually-hidden" value="https://your-deploy.example.com/product/camellia" aria-hidden="true" />
+            </div>
+          </div>
+
+          <!-- Tabs/Accordion -->
+          <div class="product-details-tabs" aria-label="Product information">
+            <article class="tab">
+              <h2>How to use</h2>
+              <p>Use it after cleansing and toner. Apply a few drops, spread evenly, pat gently until absorbed.</p>
+            </article>
+            <article class="tab">
+              <h2>Ingredients</h2>
+              <p>Water, Camellia Japonica Flower Extract, Glycerin, Niacinamide, Hydrolyzed Collagen, …</p>
+            </article>
+            <article class="tab">
+              <h2>What Skin Type</h2>
+              <p>Normal, dry, combination, sensitive. Oily/acne-prone — test first.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Stats counter (Part 2: Animated Number Counter) -->
+        <section class="container my-5" id="stats">
+          <h2 class="fw-bold mb-4">Our impact</h2>
+          <div class="row g-4">
+            <div class="col-md-4">
+              <div class="p-4 border rounded-4 shadow-sm bg-white text-center">
+                <div class="fs-2 fw-bold"><span class="counter" data-target="15000">0</span>+</div>
+                <div class="text-muted">Happy customers</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-4 border rounded-4 shadow-sm bg-white text-center">
+                <div class="fs-2 fw-bold"><span class="counter" data-target="120">0</span>+</div>
+                <div class="text-muted">Products</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-4 border rounded-4 shadow-sm bg-white text-center">
+                <div class="fs-2 fw-bold"><span class="counter" data-target="8">0</span>yrs</div>
+                <div class="text-muted">On the market</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Two-column section -->
+        <section class="container- my-5">
+          <h2 class="fw-bold mb-4">About Glow</h2>
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="p-4 border rounded-4 shadow-sm bg-white">
+                <h5 class="fw-semibold mb-3">About Our Brand</h5>
+                <p class="text-muted mb-0">
+                  Glow combines natural ingredients with modern science to create skincare that truly works.
+                  Every product is crafted to nourish, protect, and enhance your skin’s natural beauty.
+                </p>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="p-4 border rounded-4 shadow-sm bg-white">
+                <h5 class="fw-semibold mb-3">Key Benefits</h5>
+                <ul class="text-muted mb-0">
+                  <li>✨ Deep hydration and smooth texture</li>
+                  <li>🌿 Made with natural extracts</li>
+                  <li>💧 Suitable for all skin types</li>
+                  <li>🧴 Dermatologically tested and cruelty-free</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Three-column section -->
+        <section class="container my-5">
+          <h2 class="fw-bold mb-4">Product benefits</h2>
+          <div class="row g-4">
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <div class="p-4 border rounded-4 shadow-sm bg-white h-100">
+                <div class="mb-2 fw-bold">✨ Visible Firming</div>
+                <p class="text-muted mb-0">
+                  Hydrolyzed collagen helps improve skin elasticity and smooth fine lines with regular use.
+                </p>
+              </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <div class="p-4 border rounded-4 shadow-sm bg-white h-100">
+                <div class="mb-2 fw-bold">🌿 Gentle for All Skin Types</div>
+                <p class="text-muted mb-0">
+                  Lightweight, non-sticky texture suitable for normal, dry, combination, and sensitive skin.
+                </p>
+              </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <div class="p-4 border rounded-4 shadow-sm bg-white h-100">
+                <div class="mb-2 fw-bold">💧 Deep Hydration</div>
+                <p class="text-muted mb-0">
+                  Camellia extract delivers lasting moisture and a healthy glow without clogging pores.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Carousel (images lazy) -->
+        <section class="my-5">
+          <h2 class="section-title">Gallery</h2>
+          <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel" aria-label="Product gallery">
+            <div class="carousel-indicators">
+              <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-label="Slide 1"></button>
+              <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+              <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+              <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
+              <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="4" aria-label="Slide 5"></button>
+            </div>
+            <div class="carousel-inner rounded-4 overflow-hidden">
+              <div class="carousel-item active">
+                <img class="d-block w-100 lazy" data-src="photos_face3.png" alt="Slide 1">
+              </div>
+              <div class="carousel-item">
+                <img class="d-block w-100 lazy" data-src="photos_face2.png" alt="Slide 2">
+              </div>
+              <div class="carousel-item">
+                <img class="d-block w-100 lazy" data-src="photos_face3.png" alt="Slide 3">
+              </div>
+              <div class="carousel-item">
+                <img class="d-block w-100 lazy" data-src="photos_round.png" alt="Slide 4">
+              </div>
+              <div class="carousel-item">
+                <img class="d-block w-100 lazy" data-src="photos_face2.png" alt="Slide 5">
+              </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="Previous slide">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="Next slide">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Static gallery -->
+      
+        <section class="gallery" aria-label="Static gallery">
+          <figure class="gallery-item">
+            <img class="lazy" data-src="photos_face.png" alt="Gallery item 1" />
+            <figcaption>Glow - 1</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img class="lazy" data-src="photos_face2.png" alt="Gallery item 2" />
+            <figcaption>Glow - 2</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img class="lazy" data-src="photos_face3.png" alt="Gallery item 3" />
+            <figcaption>Glow - 3</figcaption>
+          </figure>
+        </section>
+
+        <h2 class="section-title">Combination with other products</h2>
+        <section class="cards" aria-label="Suggestions" id="suggestions">
+          <article class="card">
+            <img class="lazy" data-src="photos_laag.png" alt="Lagom, Cellup Micro Foam Cleanser" />
+            <div class="card-body">
+              <h3>Lagom, Cellup Micro Foam Cleanser</h3>
+              <p>Lightweight daily cleanser for glow and hydration.</p>
+              
+            </div>
+          </article>
+
+          <article class="card">
+            <img class="lazy" data-src="photos_c1.png" alt="Round lab Birch Juice Moisturizing Cream" />
+            <div class="card-body">
+              <h3>Round lab Birch Juice Moisturizing Cream</h3>
+              <p>Rich cream to nourish and protect skin barrier.</p>
+              
+            </div>
+          </article>
+
+          <article class="card">
+            <img class="lazy" data-src="photos_qq.png" alt="Axis-Y, Artichoke Intensive Skin Barrier" />
+            <div class="card-body">
+              <h3>Axis-Y, Artichoke Intensive Skin Barrier</h3>
+              <p>Ampoule for elasticity and smooth texture for dry skin.</p>
+              
+            </div>
+          </article>
+        </section>
+
+        <!-- Shop (filter demo from your JS; kept) -->
+        <section class="my-5" id="shop">
+          <h2 class="section-title">Shop</h2>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <label class="me-1" for="categorySelect">Category:</label>
+            <select id="categorySelect" class="form-select form-select-sm" style="width:auto">
+              <option value="all">All</option>
+              <option value="serum">Serum</option>
+              <option value="cleanser">Cleanser</option>
+              <option value="cream">Cream</option>
+            </select>
+
+            
+
+            <label class="ms-3 me-1" for="priceMax">Price ≤</label>
+            <input id="priceMax" type="number" class="form-control form-control-sm" value="10000" style="width:120px">
+
+            <button id="filterBtn" class="btn btn-dark btn-sm ms-2">Apply</button>
+            <button id="resetBtn" class="btn btn-outline-secondary btn-sm">Reset</button>
+           
+          </div>
+          <div class="mt-2">
+            <label for="globalSearch" class="form-label">Search site</label>
+            <div class="position-relative">
+              <input id="globalSearch" type="text" class="form-control" placeholder="Type to search...">
+              <div id="autocompleteList" class="autocomplete-list" role="listbox" aria-label="Suggestions"></div>
+            </div>
+            
+          </div>
+
+          <div id="productsGrid" class="row g-3"></div>
+
+          
+        </section>
+
+          
+
+        <!-- Contact form (spinner on submit) -->
+        <section class="my-5">
+          <h2 class="section-title">Contact us</h2>
+          <form class="row g-3" action="#" method="post" novalidate aria-label="Contact form" id="contactForm">
+            <div class="col-md-6">
+              <label class="form-label" for="name">Name</label>
+              <input id="name" class="form-control" type="text" placeholder="Name Surname" required>
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="email">Email</label>
+              <div class="input-group">
+                <span class="input-group-text">@</span>
+                <input id="email" type="email" class="form-control" placeholder="name@example.com" required>
+              </div>
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="msg">Message</label>
+              <textarea id="msg" class="form-control" rows="4" required></textarea>
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-12">
+              <button class="btn btn-success" type="submit" id="contactSubmit">Send</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer container my-4" role="contentinfo">
+    <h3 class="m-0">Created by: Aruzhan Sabyr, Zhanat Sagynbayeva, Symbat Nogaibay</h3>
+    
+    <div id="dateTime" class="muted" aria-live="polite"></div>
+
+  
+  </footer>
+
+  <!-- Modal -->
+  <div id="contactModal" class="modal-backdrop-custom" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Subscribe form" style="display:none">
+    <div class="modal__overlay"></div>
+    <div class="modal__content" role="document">
+      <button class="modal__close" type="button" data-close-modal aria-label="Close popup">×</button>
+      <h3 class="mb-3">Get updates</h3>
+      <form id="popupForm" novalidate>
+        <div class="mb-3">
+          <label for="popup-email" class="form-label">Email</label>
+          <input id="popup-email" type="email" class="form-control" placeholder="name@example.com" required />
+          <div class="invalid-feedback">Enter a valid email.</div>
+        </div>
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary" id="popupSubmit">Subscribe</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Your JS -->
+  <script src="parfume.js" defer></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
